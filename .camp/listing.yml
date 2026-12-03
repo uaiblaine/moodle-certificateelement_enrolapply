@@ -1,0 +1,40 @@
+# CAMP listing (camp-registry.org): read with its screenshots from git at each `v*` tag.
+# Validate with `mdl camp lint`; the screenshots block is rewritten by `mdl shots` from
+# docs/screenshots/shots.json. Template: moodle-dev/templates/camp/listing.yml.
+name: Enrolment application answer certificate element
+summary: A certificate element that prints a learner's answer to one question of their enrol_apply enrolment application.
+description: |
+  A certificate element for the Workplace certificate tool (`tool_certificate`) that prints what
+  the learner answered to one question of their enrolment application (`enrol_apply`): the unit
+  somebody serves in, a registration number, the class they chose. The question is named by its
+  short name, so one certificate template serves every course whose enrolment method asks a
+  question with that short name.
+
+  - **Which answer**: the learner's newest *approved* application in the course that answered the
+    question. A pending, deferred or cancelled application answers nothing, and nothing is printed
+    for a learner enrolled another way or who left the question unanswered.
+  - **Printed as recorded**: "Yes" or "No" for a checkbox, the chosen option for a menu, the
+    formatted number or the full date, in the language the applicant used.
+  - **Frozen at issue**: the answers a template prints are stored with the certificate when it is
+    issued, so a later change to the application changes no certificate.
+
+  Requires Moodle 5.3.1 or later, `tool_certificate` 2026100601 or later and `enrol_apply`
+  2026112109 or later (the fork with application questions). No external service, no setting, no
+  capability and no table of its own. Personal data: one key, `certificateelement_enrolapply`, in
+  the JSON of `tool_certificate_issues.data`, holding the printed answers, kept as long as the
+  certificate issue and exported and removed through the Privacy API. An answer can be free text,
+  and a certificate is read more widely than an application: print only questions meant for a
+  certificate.
+labels:
+  - fully-free
+links:
+  docs: https://github.com/uaiblaine/moodle-certificateelement_enrolapply#readme
+  issues: https://github.com/uaiblaine/moodle-certificateelement_enrolapply/issues
+  changelog: https://github.com/uaiblaine/moodle-certificateelement_enrolapply/blob/MOODLE_503_STABLE/CHANGELOG.md
+screenshots:
+  - path: docs/screenshots/camp/01-template-editor.png
+    caption: "A certificate template with the enrolment application answer element placed under the learner's name"
+  - path: docs/screenshots/camp/02-element-form.png
+    caption: "The element's form: the short name of the application question to print, with the short names in use listed"
+  - path: docs/screenshots/camp/03-issued-certificates.png
+    caption: "Certificates issued from the template, one per learner approved through an application"
