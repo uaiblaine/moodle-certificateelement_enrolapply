@@ -19,3 +19,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the issue's data, leaving the rest of the data in place.
 - The help of the "Question short name" field says the printed answer is read by everybody who can
   see the certificate or verify it with its code.
+- Release zips and GitHub downloads now carry `lang/pt_br`, with every other language in the
+  repository: many sites install straight from GitHub. The package for the Moodle plugins
+  directory stays English-only and is built apart.
