@@ -1,0 +1,49 @@
+[
+  {
+    "name": "template-editor",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/admin/tool/certificate/template.php?id=9",
+    "caption": "A certificate template with the enrolment application answer element placed under the learner's name",
+    "camp": true,
+    "actions": [
+      {
+        "wait-for": "[data-region=\"pdfelement\"]"
+      },
+      {
+        "wait": 800
+      }
+    ],
+    "viewport": "1440x1100"
+  },
+  {
+    "name": "element-form",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/admin/tool/certificate/template.php?id=9",
+    "caption": "The element's form: the short name of the application question to print, with the short names in use listed",
+    "camp": true,
+    "actions": [
+      {
+        "click": "[data-action=\"editelement\"][data-id=\"74\"]"
+      },
+      {
+        "wait-for": ".modal.show form"
+      },
+      {
+        "wait": 800
+      }
+    ],
+    "viewport": "1440x1100",
+    "clip": ".modal.show .modal-content",
+    "pad": 16
+  },
+  {
+    "name": "issued-certificates",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/admin/tool/certificate/certificates.php?templateid=9",
+    "caption": "Certificates issued from the template, one per learner approved through an application",
+    "camp": true
+  }
+]
