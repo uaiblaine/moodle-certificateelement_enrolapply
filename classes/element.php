@@ -119,11 +119,22 @@ final class element extends \tool_certificate\element {
     /**
      * What stands in for the answer where there is no learner: the short name between brackets.
      *
+     * The one place that writes it, for the element and for the `{{enrolapply:...}}` variables.
+     *
+     * @param string $shortname The question's short name.
+     * @return string Plain text, empty without a short name.
+     */
+    public static function placeholder_text(string $shortname): string {
+        return $shortname === '' ? '' : '[' . $shortname . ']';
+    }
+
+    /**
+     * This element's placeholder.
+     *
      * @return string HTML.
      */
     private function placeholder(): string {
-        $shortname = $this->get_shortname();
-        return $shortname === '' ? '' : s('[' . $shortname . ']');
+        return s(self::placeholder_text($this->get_shortname()));
     }
 
     /**

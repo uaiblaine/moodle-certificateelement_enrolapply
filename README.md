@@ -41,7 +41,7 @@ Requirements
 ------------
 
 - Moodle 5.3.1 or later (tested up to Moodle 5.3)
-- `tool_certificate` 2026100601 or later
+- `tool_certificate` 2026121400 or later (the fork with certificate variables)
 - `enrol_apply` 2026112109 or later (the fork with application questions)
 
 
@@ -66,9 +66,24 @@ in use: shared questions for everybody, and the questions of every enrolment met
 manages certificate templates site-wide. The template preview shows the short name between
 brackets.
 
-An element added to a template after certificates were issued finds no stored answer in them. For
-those the element reads the applications as they stand when the PDF is generated; issue the
-certificate again to fix the answer.
+An element or a paragraph variable added to a template after certificates were issued finds no
+stored answer in them. For those the applications are read as they stand when the PDF is
+generated; issue the certificate again to fix the answer.
+
+
+Inside a paragraph
+------------------
+
+The certificate tool's paragraph element takes an answer as a variable inside its text:
+`{{enrolapply:unit}}` prints the answer to the question whose short name is "unit". It follows the
+element's rules: the same application, the same frozen copy, and the short name between brackets in
+the template preview.
+
+The paragraph's "Insert a variable" list follows the rule of the list under the element's field
+(which shows 40 names at most; this one shows them all): the shared questions in use for
+everybody, and the questions of every enrolment method for whoever manages certificate templates
+site-wide. A text being saved may only name those. A text already
+saved keeps printing what it names, also after the question is deleted or renamed.
 
 
 Data stored
@@ -78,11 +93,11 @@ The plugin has no table, no setting, no capability and no user preference.
 
 It adds one value to a row the certificate tool owns: the key `certificateelement_enrolapply` in
 the JSON of `tool_certificate_issues.data`, holding the answers the template prints, by question
-short name. Only the answers the template prints are copied; an empty text means the learner had no
-answer when the certificate was issued. The value is kept as long as the certificate issue. The
-plugin's own privacy provider exports it in a data request, under the certificate's code, and
-removes the key, and nothing else of the issue's data, in a deletion request; the provider of
-`tool_certificate` deletes the issue itself. Two things an administrator should know before
+short name. Only the answers the template prints, through this element or a paragraph's variable,
+are copied; an empty text means the learner had no answer when the certificate was issued. The
+value is kept as long as the certificate issue. The plugin's own privacy provider exports it in a
+data request, under the certificate's code, and removes the key, and nothing else of the issue's
+data, in a deletion request; the provider of `tool_certificate` deletes the issue itself. Two things an administrator should know before
 printing an answer:
 
 - **The copy outlives the application.** The retention period of `enrol_apply` and the deletion of
