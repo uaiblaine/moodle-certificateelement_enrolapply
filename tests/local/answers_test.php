@@ -203,5 +203,6 @@ final class answers_test extends \advanced_testcase {
         $this->assertSame(['badge'], answers::known_shortnames(false, 40));
         $this->assertSame(['badge', 'rank', 'unit'], answers::known_shortnames(true, 40));
         $this->assertSame(['badge', 'rank'], answers::known_shortnames(true, 2));
+        $this->assertSame(['badge', 'rank', 'unit'], answers::known_shortnames(true, 0));
     }
 }
