@@ -157,7 +157,7 @@ final class answers {
      * templates is not shown how other categories' courses word their forms.
      *
      * @param bool $everymethod Whether the questions of every enrolment method are listed too.
-     * @param int $limit The most short names returned.
+     * @param int $limit The most short names returned, 0 for all of them.
      * @return array List of short names, sorted.
      */
     public static function known_shortnames(bool $everymethod, int $limit): array {
@@ -181,6 +181,6 @@ final class answers {
 
         $shortnames = array_keys($shortnames);
         sort($shortnames, SORT_STRING);
-        return array_slice($shortnames, 0, $limit);
+        return array_slice($shortnames, 0, $limit ?: null);
     }
 }

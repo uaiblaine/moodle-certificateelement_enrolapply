@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The `{{enrolapply:<short name>}}` certificate variables, for the paragraph element of
+  `tool_certificate` 2026121400. Each prints what the element prints for that short name; the
+  answers a template's paragraphs write are stored with the certificate issue like those of its
+  elements (version 2026100502).
 - The "Enrolment application answer" certificate element: the learner's answer to one question of
   their approved `enrol_apply` application, named by the question's short name. The answers a
   template prints are stored with the certificate issue when it is created (version 2026100500).

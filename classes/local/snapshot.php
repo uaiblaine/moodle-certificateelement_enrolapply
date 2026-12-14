@@ -16,7 +16,9 @@
 
 namespace certificateelement_enrolapply\local;
 
+use certificateelement_paragraph\local\html_sanitiser;
 use stdClass;
+use tool_certificate\local\variables;
 
 /**
  * The application answers frozen into a certificate issue.
@@ -34,14 +36,21 @@ final class snapshot {
     /** @var string Key of the frozen answers in the issue's data; the plugin's name, so no issuer's own key collides. */
     public const KEY = 'certificateelement_enrolapply';
 
+    /** @var string The group of this plugin's certificate variables: `{{enrolapply:<short name>}}`. */
+    public const VARIABLE_GROUP = 'enrolapply';
+
     /** @var string The name tool_certificate stores this element type under. */
     private const ELEMENT = 'enrolapply';
+
+    /** @var string The name tool_certificate stores its paragraph element under, whose text prints variables. */
+    private const PARAGRAPH = 'paragraph';
 
     /**
      * Freeze the answers the issue's template prints.
      *
-     * Only the short names an element of the template names are copied: an answer can be free
-     * text, and nothing the certificate does not print is duplicated here. Each of them is
+     * Only the short names the template prints are copied, those its elements of this plugin name
+     * and those its paragraphs write as variables: an answer can be free text, and nothing the
+     * certificate does not print is duplicated here. Each of them is
      * written even when there is no answer, as an empty string: the key then says "looked, found
      * none", and {@see self::answer_of()} does not look again.
      *
@@ -75,7 +84,7 @@ final class snapshot {
     }
 
     /**
-     * The question short names the elements of a template name.
+     * The question short names a template prints.
      *
      * @param int $templateid Row id in tool_certificate_templates.
      * @return array List of short names, each once.
@@ -83,16 +92,79 @@ final class snapshot {
     private static function template_shortnames(int $templateid): array {
         global $DB;
 
-        $sql = "SELECT e.id, e.data
+        $sql = "SELECT e.id, e.element, e.data
                   FROM {tool_certificate_elements} e
                   JOIN {tool_certificate_pages} p ON p.id = e.pageid
-                 WHERE p.templateid = :templateid AND e.element = :element";
-        $elements = $DB->get_records_sql($sql, ['templateid' => $templateid, 'element' => self::ELEMENT]);
+                 WHERE p.templateid = :templateid AND (e.element = :element OR e.element = :paragraph)";
+        $params = ['templateid' => $templateid, 'element' => self::ELEMENT, 'paragraph' => self::PARAGRAPH];
+
+        $shortnames = [];
+        foreach ($DB->get_records_sql($sql, $params) as $element) {
+            $named = $element->element === self::PARAGRAPH
+                ? self::shortnames_in_paragraph($element->data)
+                : [self::shortname_in($element->data)];
+            foreach ($named as $shortname) {
+                if ($shortname !== '') {
+                    $shortnames[$shortname] = $shortname;
+                }
+            }
+        }
+        return array_values($shortnames);
+    }
+
+    /**
+     * The question short names that some paragraph element, of any template, writes as variables.
+     *
+     * A saved text keeps printing a short name that no question answers to any more (the question
+     * or its method was deleted), so its variable has to stay declared.
+     *
+     * @return array List of short names; one can appear more than once.
+     */
+    public static function named_in_paragraphs(): array {
+        global $DB;
+
+        $like = $DB->sql_like('data', ':variable');
+        $params = [
+            'element' => self::PARAGRAPH,
+            'variable' => '%' . $DB->sql_like_escape(self::VARIABLE_GROUP . ':') . '%',
+        ];
+        $elements = $DB->get_records_select('tool_certificate_elements', "element = :element AND {$like}", $params, '', 'id, data');
 
         $shortnames = [];
         foreach ($elements as $element) {
-            $shortname = self::shortname_in($element->data);
-            if ($shortname !== '') {
+            array_push($shortnames, ...self::shortnames_in_paragraph($element->data));
+        }
+        return $shortnames;
+    }
+
+    /**
+     * The question short names a paragraph element prints as variables of this plugin.
+     *
+     * Read from the text as the paragraph cleans it before it puts the values in, never as it is
+     * stored: a variable written with character references or split by a comment does print, and one
+     * inside a comment or an attribute does not. No filter runs here, so every language of a
+     * multilingual text is read.
+     *
+     * @param string|null $elementdata The data column of tool_certificate_elements.
+     * @return array List of short names, each once.
+     */
+    private static function shortnames_in_paragraph(?string $elementdata): array {
+        $stored = json_decode((string) $elementdata, true);
+        $text = is_array($stored) ? ($stored['text'] ?? '') : '';
+        if (!is_string($text)) {
+            return [];
+        }
+        $options = ['context' => \context_system::instance(), 'filter' => false];
+        $printed = html_sanitiser::clean(format_text($text, FORMAT_HTML, $options));
+        if (!preg_match_all(variables::TOKEN_PATTERN, $printed, $matches)) {
+            return [];
+        }
+
+        $prefix = self::VARIABLE_GROUP . ':';
+        $shortnames = [];
+        foreach ($matches[1] as $key) {
+            $shortname = str_starts_with($key, $prefix) ? substr($key, strlen($prefix)) : '';
+            if (preg_match(answers::SHORTNAME_PATTERN, $shortname)) {
                 $shortnames[$shortname] = $shortname;
             }
         }
