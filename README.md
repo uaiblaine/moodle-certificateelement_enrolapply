@@ -62,8 +62,9 @@ Usage
 In Site administration > Certificates > Manage certificate templates, edit a template and add the
 "Enrolment application answer" element. Type the short name of the question; font, colour, position
 and width are the certificate tool's usual fields. Under the field, the form lists the short names
-in use: shared questions for everybody, and the questions of every enrolment method for whoever
-manages certificate templates site-wide. The template preview shows the short name between
+in use: shared questions for everybody, the questions of the enrolment methods of their courses for
+whoever manages certificate templates in a course category (subcategories included), and those of
+every method for whoever manages them site-wide. The template preview shows the short name between
 brackets.
 
 An element or a paragraph variable added to a template after certificates were issued finds no
@@ -81,8 +82,9 @@ the template preview.
 
 The paragraph's "Insert a variable" list follows the rule of the list under the element's field
 (which shows 40 names at most; this one shows them all): the shared questions in use for
-everybody, and the questions of every enrolment method for whoever manages certificate templates
-site-wide. A text being saved may only name those. A text already
+everybody, the questions of a category's courses for whoever manages templates in that category,
+and those of every enrolment method for whoever manages them site-wide. A text being saved may only
+name those. A text already
 saved keeps printing what it names, also after the question is deleted or renamed.
 
 

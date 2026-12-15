@@ -1,0 +1,1 @@
+s/array_push\(\$shortnames, \.\.\.self::shortnames_in_paragraph\(\$element->data\)\);/if (str_contains(\$element->data, 'enrolapply:')) { array_push(\$shortnames, ...self::shortnames_in_paragraph(\$element->data)); }/
