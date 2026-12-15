@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A template keeps issuing after the paragraph element is uninstalled: its paragraphs no longer reach a class that
+  is gone, and they print no answer.
 - A manager of one category's certificate templates is offered the questions of the enrolment
   methods of its courses (subcategories included), under the element's field and as paragraph
   variables, and may write them in a paragraph; before, only shared questions.

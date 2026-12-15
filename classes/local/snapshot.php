@@ -182,6 +182,11 @@ final class snapshot {
      * @return array List of short names, each once.
      */
     private static function read_shortnames(string $elementdata): array {
+        // Paragraph rows outlive the paragraph element when it is uninstalled; an element nothing renders prints no
+        // answer.
+        if (!class_exists(html_sanitiser::class)) {
+            return [];
+        }
         $stored = json_decode($elementdata, true);
         $text = is_array($stored) ? ($stored['text'] ?? '') : '';
         // A printed brace is written as itself or as a character reference.
