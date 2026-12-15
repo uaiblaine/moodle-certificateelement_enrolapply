@@ -150,30 +150,56 @@ final class answers {
     }
 
     /**
+     * The course categories whose methods' questions the current user is told about.
+     *
+     * Those where they manage certificate templates, subcategories included: a template of a category serves
+     * its courses. Null stands for every method, for whoever manages templates site-wide.
+     *
+     * @return array|null Course category ids, or null.
+     */
+    public static function author_categories(): ?array {
+        if (has_capability('tool/certificate:manage', \context_system::instance())) {
+            return null;
+        }
+        return array_keys(\core_course_category::make_categories_list('tool/certificate:manage'));
+    }
+
+    /**
      * Short names an element could name, for the hint under the element's field.
      *
-     * The shared questions any enrolment method has switched on, and, for whoever manages
-     * certificate templates site-wide, the questions of every method: a manager of one category's
-     * templates is not shown how other categories' courses word their forms.
+     * The shared questions any enrolment method has switched on, and the questions of the methods of the
+     * courses in the given categories: a manager of one category's templates is not shown how other
+     * categories' courses word their forms.
      *
-     * @param bool $everymethod Whether the questions of every enrolment method are listed too.
+     * @param array|null $categoryids Course category ids, as {@see self::author_categories()} returns them;
+     *                                null lists the questions of every enrolment method.
      * @param int $limit The most short names returned, 0 for all of them.
      * @return array List of short names, sorted.
      */
-    public static function known_shortnames(bool $everymethod, int $limit): array {
+    public static function known_shortnames(?array $categoryids, int $limit): array {
         global $DB;
 
         $shortnames = [];
         foreach (application_answers::shared_fields_in_use() as $field) {
             $shortnames[(string) $field->get('shortname')] = true;
         }
-        if ($everymethod) {
+        if ($categoryids !== []) {
+            $join = '';
+            $where = '';
+            $params = ['component' => 'enrol_apply', 'area' => application_handler::AREA];
+            if ($categoryids !== null) {
+                [$insql, $inparams] = $DB->get_in_or_equal($categoryids, SQL_PARAMS_NAMED, 'category');
+                $join = 'JOIN {enrol} e ON e.id = c.itemid AND e.enrol = :enrol
+                         JOIN {course} co ON co.id = e.courseid';
+                $where = "AND co.category {$insql}";
+                $params += $inparams + ['enrol' => 'apply'];
+            }
             $sql = "SELECT DISTINCT f.shortname
                       FROM {customfield_field} f
                       JOIN {customfield_category} c ON c.id = f.categoryid
-                     WHERE c.component = :component AND c.area = :area
+                      {$join}
+                     WHERE c.component = :component AND c.area = :area {$where}
                   ORDER BY f.shortname";
-            $params = ['component' => 'enrol_apply', 'area' => application_handler::AREA];
             foreach ($DB->get_records_sql($sql, $params, 0, $limit) as $field) {
                 $shortnames[(string) $field->shortname] = true;
             }

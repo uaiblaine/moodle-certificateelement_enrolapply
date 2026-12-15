@@ -200,9 +200,14 @@ final class answers_test extends \advanced_testcase {
             'itemid' => $this->enrolid,
         ]))->create();
 
-        $this->assertSame(['badge'], answers::known_shortnames(false, 40));
-        $this->assertSame(['badge', 'rank', 'unit'], answers::known_shortnames(true, 40));
-        $this->assertSame(['badge', 'rank'], answers::known_shortnames(true, 2));
-        $this->assertSame(['badge', 'rank', 'unit'], answers::known_shortnames(true, 0));
+        $category = $this->getDataGenerator()->create_category();
+        $course = $this->getDataGenerator()->create_course(['category' => $category->id]);
+        $this->add_method_question($this->add_method((int) $course->id), 'site');
+
+        $this->assertSame(['badge'], answers::known_shortnames([], 40));
+        $this->assertSame(['badge', 'site'], answers::known_shortnames([(int) $category->id], 40));
+        $this->assertSame(['badge', 'rank', 'site', 'unit'], answers::known_shortnames(null, 40));
+        $this->assertSame(['badge', 'rank'], answers::known_shortnames(null, 2));
+        $this->assertSame(['badge', 'rank', 'site', 'unit'], answers::known_shortnames(null, 0));
     }
 }
