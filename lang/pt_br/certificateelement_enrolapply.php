@@ -41,3 +41,4 @@ A resposta impressa é lida por todos que podem ver o certificado ou verificá-l
 
 Nada é impresso para quem foi inscrito de outra forma ou deixou a pergunta sem resposta.';
 $string['shortnameinvalid'] = 'Um nome breve tem só letras minúsculas, números e sublinhados, com até 100 caracteres.';
+$string['shortnameunknown'] = 'Nenhuma pergunta de solicitação dos cursos cujos modelos de certificado você gerencia tem este nome breve.';

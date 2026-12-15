@@ -110,7 +110,8 @@ plugin of the fleet does (`~/dev/CLAUDE.md`, "XMLDB, upgrades, privacy, versioni
 - **The plugin's provider exports and removes the copy; two cleanups still do not reach it**
   (README, "Data stored"): `tool_certificate`'s provider exports custom fields, never `issues.data`,
   so this plugin's provider reads the issues that carry the key (a LIKE filter, then a JSON decode)
-  and exports or strips only that key. `enrol_apply`'s retention and a user account deletion leave
+  and exports or replaces only that key, with `snapshot::ERASED_KEY` (read as "no answer", never
+  live again), and deletes the stored PDF. `enrol_apply`'s retention and a user account deletion leave
   the issue with the copy. The finder is the LIKE alone, so it can name a user whose data only
   holds the plugin's name as a value: nothing is exported or rewritten for them. The strip is a
   read-modify-write like the capture: a regeneration in flight can write the key back, which a
@@ -134,7 +135,8 @@ plugin of the fleet does (`~/dev/CLAUDE.md`, "XMLDB, upgrades, privacy, versioni
 - **`listed` follows the element's hint** (`answers::known_shortnames()` with
   `answers::author_categories()`): a manager of one category's templates is offered, and may write,
   the questions of the methods of its courses (subcategories included), never those of another
-  category's. The element's free field takes any short name.
+  category's. The element's field takes the same list: a short name outside it is refused unless
+  it is the one the element already stores (a question deleted since keeps printing).
 - **The label is the short name**, never the question's wording: several methods can word one
   short name differently.
 

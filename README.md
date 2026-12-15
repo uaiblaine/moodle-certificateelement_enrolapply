@@ -64,7 +64,8 @@ In Site administration > Certificates > Manage certificate templates, edit a tem
 and width are the certificate tool's usual fields. Under the field, the form lists the short names
 in use: shared questions for everybody, the questions of the enrolment methods of their courses for
 whoever manages certificate templates in a course category (subcategories included), and those of
-every method for whoever manages them site-wide. The template preview shows the short name between
+every method for whoever manages them site-wide, and a short name outside that list is refused,
+unless it is the one the element already prints. The template preview shows the short name between
 brackets.
 
 An element or a paragraph variable added to a template after certificates were issued finds no
@@ -98,8 +99,12 @@ the JSON of `tool_certificate_issues.data`, holding the answers the template pri
 short name. Only the answers the template prints, through this element or a paragraph's variable,
 are copied; an empty text means the learner had no answer when the certificate was issued. The
 value is kept as long as the certificate issue. The plugin's own privacy provider exports it in a
-data request, under the certificate's code, and removes the key, and nothing else of the issue's
-data, in a deletion request; the provider of `tool_certificate` deletes the issue itself. Two things an administrator should know before
+data request, under the certificate's code. In a deletion request it replaces the key with
+`certificateelement_enrolapply_erased`, so the certificate prints no answer from then on instead of
+reading the applications again, keeps everything else of the issue's data, and deletes the stored
+PDF, which the certificate tool builds again when it is next opened; the provider of
+`tool_certificate` deletes the issue itself. While the element type is disabled, no answer is
+copied. Two things an administrator should know before
 printing an answer:
 
 - **The copy outlives the application.** The retention period of `enrol_apply` and the deletion of
