@@ -8,8 +8,12 @@ Feature: Adding the enrolment application answer element to a certificate templa
     Given the following certificate templates exist:
       | name          | numberofpages |
       | Certificate 1 | 1             |
+    And the following "courses" exist:
+      | fullname | shortname |
+      | Course 1 | C1        |
+    And the course "C1" asks the application question "unit"
 
-  Scenario: Only a short name is accepted, and an unnamed element is listed by it
+  Scenario: Only a known short name is accepted, and an unnamed element is listed by it
     Given I log in as "admin"
     And I change window size to "large"
     And I navigate to "Certificates > Manage certificate templates" in site administration
@@ -19,6 +23,9 @@ Feature: Adding the enrolment application answer element to a certificate templa
     And I set the field "Question short name" to "Unit name"
     And I click on "Save" "button" in the ".modal.show .modal-footer" "css_element"
     And I should see "A short name has lower case letters, numbers and underscores only" in the ".modal.show .modal-body" "css_element"
+    And I set the field "Question short name" to "rank"
+    And I click on "Save" "button" in the ".modal.show .modal-footer" "css_element"
+    And I should see "No application question of the courses whose certificate templates you manage has this short name" in the ".modal.show .modal-body" "css_element"
     And I set the field "Question short name" to "unit"
     And I click on "Save" "button" in the ".modal.show .modal-footer" "css_element"
     And I should see "unit" in the "[data-region='elementlist']" "css_element"

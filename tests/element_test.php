@@ -141,6 +141,8 @@ final class element_test extends \advanced_testcase {
      */
     public function test_only_a_short_name_is_accepted(): void {
         $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->add_method_question($this->add_method((int) $this->getDataGenerator()->create_course()->id), 'unit_1');
         [, $element] = $this->template_with_element(['name' => 'Answer', 'shortname' => 'Unit name']);
 
         $this->assertSame('', $element->get_shortname());
@@ -150,5 +152,32 @@ final class element_test extends \advanced_testcase {
         $this->assertArrayHasKey('shortname', $element->validate_form_elements(['shortname' => ''], []));
         $this->assertArrayHasKey('shortname', $element->validate_form_elements([], []));
         $this->assertArrayNotHasKey('shortname', $element->validate_form_elements(['shortname' => 'unit_1'], []));
+    }
+
+    /**
+     * A manager of one category's templates names only the questions of that category's courses, as the variables do.
+     */
+    public function test_an_author_names_only_the_questions_of_their_categories(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $own = $this->getDataGenerator()->create_category();
+        $other = $this->getDataGenerator()->create_category();
+        $owncourse = $this->getDataGenerator()->create_course(['category' => $own->id]);
+        $othercourse = $this->getDataGenerator()->create_course(['category' => $other->id]);
+        $this->add_method_question($this->add_method((int) $owncourse->id), 'unit');
+        $this->add_method_question($this->add_method((int) $othercourse->id), 'secret');
+        $this->setAdminUser();
+        [, $element] = $this->template_with_element(['name' => '', 'shortname' => 'kept']);
+
+        $author = $this->getDataGenerator()->create_user();
+        $managerroleid = (int) $DB->get_field('role', 'id', ['shortname' => 'manager']);
+        role_assign($managerroleid, $author->id, \context_coursecat::instance($own->id)->id);
+        $this->setUser($author);
+
+        $errors = $element->validate_form_elements(['shortname' => 'secret'], []);
+        $this->assertSame(get_string('shortnameunknown', 'certificateelement_enrolapply'), $errors['shortname'] ?? null);
+        // Controls: a question of the author's own category, and the short name the element already stores.
+        $this->assertArrayNotHasKey('shortname', $element->validate_form_elements(['shortname' => 'unit'], []));
+        $this->assertArrayNotHasKey('shortname', $element->validate_form_elements(['shortname' => 'kept'], []));
     }
 }

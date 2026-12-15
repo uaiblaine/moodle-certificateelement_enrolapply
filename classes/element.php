@@ -79,8 +79,16 @@ final class element extends \tool_certificate\element {
      */
     public function validate_form_elements($data, $files) {
         $errors = parent::validate_form_elements($data, $files);
-        if (!preg_match(answers::SHORTNAME_PATTERN, (string) ($data['shortname'] ?? ''))) {
+        $shortname = (string) ($data['shortname'] ?? '');
+        if (!preg_match(answers::SHORTNAME_PATTERN, $shortname)) {
             $errors['shortname'] = get_string('shortnameinvalid', 'certificateelement_enrolapply');
+        } else if (
+            $shortname !== $this->get_shortname()
+            && !in_array($shortname, answers::known_shortnames(answers::author_categories(), 0), true)
+        ) {
+            // The same rule as the {{enrolapply:...}} variables: an author newly names only the questions the form lists
+            // for them, those of the methods of the courses in categories where they manage templates.
+            $errors['shortname'] = get_string('shortnameunknown', 'certificateelement_enrolapply');
         }
         return $errors;
     }

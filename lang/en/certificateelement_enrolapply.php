@@ -41,3 +41,4 @@ The printed answer is read by everybody who can see the certificate or verify it
 
 Nothing is printed for a learner who was enrolled another way or left the question unanswered.';
 $string['shortnameinvalid'] = 'A short name has lower case letters, numbers and underscores only, 100 characters at most.';
+$string['shortnameunknown'] = 'No application question of the courses whose certificate templates you manage has this short name.';

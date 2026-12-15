@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Security
+
+- A deletion request leaves a marker in place of the frozen answers, so the certificate prints none
+  instead of reading the applications again, and deletes the stored PDF that printed them. The PDF goes
+  first, and data that cannot be written back whole is still erased: a deletion never leaves the copy in place.
+- The element's field refuses a short name outside the questions the author is offered (those of the
+  courses in categories where they manage templates); the one already saved stays valid.
+- A disabled element type no longer copies answers into new certificate issues.
+- An answer with a byte that is not UTF-8 no longer empties the issue's data when it is frozen.
+
 ### Fixed
 
 - A manager of one category's certificate templates is offered the questions of the enrolment

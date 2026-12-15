@@ -122,6 +122,32 @@ final class snapshot_test extends \advanced_testcase {
     }
 
     /**
+     * A disabled element type copies no answer, though core still calls its observer.
+     */
+    public function test_a_disabled_element_type_freezes_nothing(): void {
+        $this->add_application($this->courseid, $this->userid, $this->enrolid, [$this->unit => 'North']);
+        set_config('disabled', 1, 'certificateelement_enrolapply');
+        $this->assertArrayNotHasKey('enrolapply', \tool_certificate\element_helper::get_enabled_plugins());
+
+        $disabled = $this->issue(['unit'], $this->courseid);
+        $this->assertArrayNotHasKey(snapshot::KEY, json_decode($disabled->data, true));
+
+        // Control: the same issue with the type enabled again.
+        set_config('disabled', 0, 'certificateelement_enrolapply');
+        $enabled = $this->issue(['unit'], $this->courseid);
+        $this->assertSame(['unit' => 'North'], json_decode($enabled->data, true)[snapshot::KEY]);
+    }
+
+    /**
+     * A value json_encode() refuses is written as U+FFFD instead of blanking every issuer's keys.
+     */
+    public function test_a_byte_that_is_not_utf8_does_not_blank_the_data(): void {
+        $this->assertFalse(json_encode(['k' => "a\xB1b"]));
+        $this->assertSame('{"k":"a\ufffdb","other":1}', snapshot::encode(['k' => "a\xB1b", 'other' => 1]));
+        $this->assertNull(snapshot::encode(['k' => NAN]));
+    }
+
+    /**
      * The frozen answer outlives the application record; without it the certificate would lose it.
      */
     public function test_the_frozen_answer_outlives_the_application(): void {
