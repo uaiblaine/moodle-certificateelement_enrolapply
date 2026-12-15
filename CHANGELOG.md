@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Fixed
+
+- A manager of one category's certificate templates is offered the questions of the enrolment
+  methods of its courses (subcategories included), under the element's field and as paragraph
+  variables, and may write them in a paragraph; before, only shared questions.
+- A paragraph's variable keeps printing after its question is deleted also when the saved text
+  spells the group's name with a comment, a tag or a character reference inside it.
+
 ### Added
 
 - The `{{enrolapply:<short name>}}` certificate variables, for the paragraph element of

@@ -123,12 +123,8 @@ final class snapshot {
     public static function named_in_paragraphs(): array {
         global $DB;
 
-        $like = $DB->sql_like('data', ':variable');
-        $params = [
-            'element' => self::PARAGRAPH,
-            'variable' => '%' . $DB->sql_like_escape(self::VARIABLE_GROUP . ':') . '%',
-        ];
-        $elements = $DB->get_records_select('tool_certificate_elements', "element = :element AND {$like}", $params, '', 'id, data');
+        // Every paragraph is read: a search of the stored text misses a name that only the printed text spells.
+        $elements = $DB->get_records('tool_certificate_elements', ['element' => self::PARAGRAPH], '', 'id, data');
 
         $shortnames = [];
         foreach ($elements as $element) {
@@ -149,9 +145,23 @@ final class snapshot {
      * @return array List of short names, each once.
      */
     private static function shortnames_in_paragraph(?string $elementdata): array {
-        $stored = json_decode((string) $elementdata, true);
+        static $read = [];
+
+        // The result depends on the data alone, and every printed paragraph asks for all of them.
+        return $read[sha1((string) $elementdata)] ??= self::read_shortnames((string) $elementdata);
+    }
+
+    /**
+     * Reads {@see self::shortnames_in_paragraph()} from a paragraph element's data.
+     *
+     * @param string $elementdata The data column of tool_certificate_elements.
+     * @return array List of short names, each once.
+     */
+    private static function read_shortnames(string $elementdata): array {
+        $stored = json_decode($elementdata, true);
         $text = is_array($stored) ? ($stored['text'] ?? '') : '';
-        if (!is_string($text)) {
+        // A printed brace is written as itself or as a character reference.
+        if (!is_string($text) || (!str_contains($text, '{') && !str_contains($text, '&'))) {
             return [];
         }
         $options = ['context' => \context_system::instance(), 'filter' => false];

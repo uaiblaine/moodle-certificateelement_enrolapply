@@ -57,8 +57,7 @@ final class element extends \tool_certificate\element {
         $mform->addRule('shortname', null, 'required', null, 'client');
         $mform->addHelpButton('shortname', 'shortname', 'certificateelement_enrolapply');
 
-        $everymethod = has_capability('tool/certificate:manage', \context_system::instance());
-        $known = answers::known_shortnames($everymethod, self::HINT_LIMIT);
+        $known = answers::known_shortnames(answers::author_categories(), self::HINT_LIMIT);
         if ($known) {
             $mform->addElement(
                 'static',

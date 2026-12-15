@@ -39,10 +39,9 @@ final class hook_callbacks {
      * @param collect_variables $hook the hook
      */
     public static function collect_variables(collect_variables $hook): void {
-        $questions = answers::known_shortnames(true, 0);
-        $offered = has_capability('tool/certificate:manage', \context_system::instance())
-            ? $questions
-            : answers::known_shortnames(false, 0);
+        $questions = answers::known_shortnames(null, 0);
+        $categories = answers::author_categories();
+        $offered = $categories === null ? $questions : answers::known_shortnames($categories, 0);
         $group = get_string('pluginname', 'certificateelement_enrolapply');
 
         $shortnames = array_unique(array_map('strval', array_merge($questions, snapshot::named_in_paragraphs())));

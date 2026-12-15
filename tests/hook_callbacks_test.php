@@ -161,7 +161,8 @@ final class hook_callbacks_test extends \advanced_testcase {
     }
 
     /**
-     * A manager of one category's templates is offered the shared questions only; a site manager every one.
+     * A manager of one category's templates is offered the shared questions and those of the methods of its courses,
+     * subcategories included; a site manager every one.
      *
      * The variable of a question they are not offered is still declared, so a saved text prints it.
      */
@@ -173,16 +174,20 @@ final class hook_callbacks_test extends \advanced_testcase {
             'area' => application_handler::AREA,
             'itemid' => $this->enrolid,
         ]))->create();
-        $text = '{{enrolapply:badge}} {{enrolapply:unit}}';
+        global $DB;
+        $category = (int) $DB->get_field('course', 'category', ['id' => $this->courseid], MUST_EXIST);
+        $below = $this->getDataGenerator()->create_category(['parent' => $category]);
+        $deep = $this->getDataGenerator()->create_course(['category' => $below->id]);
+        $this->add_method_question($this->add_method((int) $deep->id), 'deep');
+        $elsewhere = $this->getDataGenerator()->create_category();
+        $other = $this->getDataGenerator()->create_course(['category' => $elsewhere->id]);
+        $this->add_method_question($this->add_method((int) $other->id), 'other');
+        $text = '{{enrolapply:badge}} {{enrolapply:unit}} {{enrolapply:deep}} {{enrolapply:other}}';
 
         $this->setAdminUser();
-        $all = variables::get_all();
-        $this->assertTrue($all['enrolapply:badge']->is_listed());
-        $this->assertTrue($all['enrolapply:unit']->is_listed());
-        $this->assertSame([], variables::find_invalid($text, $all));
+        $this->assertSame([], variables::find_invalid($text, variables::get_all()));
 
-        $category = $this->getDataGenerator()->create_category();
-        $context = \context_coursecat::instance($category->id);
+        $context = \context_coursecat::instance($category);
         $manager = $this->getDataGenerator()->create_user();
         $roleid = $this->getDataGenerator()->create_role();
         assign_capability('tool/certificate:manage', CAP_ALLOW, $roleid, $context->id);
@@ -191,9 +196,14 @@ final class hook_callbacks_test extends \advanced_testcase {
         $this->assertTrue(has_capability('tool/certificate:manage', $context));
 
         $all = variables::get_all();
-        $this->assertTrue($all['enrolapply:badge']->is_listed());
-        $this->assertFalse($all['enrolapply:unit']->is_listed());
-        $this->assertSame(['{{enrolapply:unit}}'], variables::find_invalid($text, $all));
+        $this->assertSame(['{{enrolapply:other}}'], variables::find_invalid($text, $all));
+        $this->assertFalse($all['enrolapply:other']->is_listed());
+
+        $this->setUser($this->user);
+        $this->assertSame(
+            ['{{enrolapply:unit}}', '{{enrolapply:deep}}', '{{enrolapply:other}}'],
+            variables::find_invalid($text, variables::get_all())
+        );
     }
 
     /**
@@ -211,6 +221,36 @@ final class hook_callbacks_test extends \advanced_testcase {
         $this->assertFalse($all['enrolapply:unit']->is_listed());
         // The control: a short name no question has and no text writes is not declared.
         $this->assertArrayNotHasKey('enrolapply:nobody', $all);
+    }
+
+    /**
+     * Texts that print the variable without its group's name standing in the stored text.
+     *
+     * @return array
+     */
+    public static function disguised_name_provider(): array {
+        return [
+            'split by a comment' => ['{{enrol<!---->apply:unit}}'],
+            'split by an unknown tag' => ['{{enrol<x></x>apply:unit}}'],
+            'a letter as a character reference' => ['{{&#101;nrolapply:unit}}'],
+            'the colon as a character reference' => ['{{enrolapply&#58;unit}}'],
+        ];
+    }
+
+    /**
+     * The variable outlives its question however the saved text spells it.
+     *
+     * @param string $text The paragraph's text.
+     */
+    #[DataProvider('disguised_name_provider')]
+    public function test_a_disguised_name_outlives_its_question(string $text): void {
+        $this->add_application($this->courseid, (int) $this->user->id, $this->enrolid, [$this->unit => 'North']);
+        [$element, $issue] = $this->paragraph_issue($text);
+
+        \core_customfield\field_controller::create($this->unit)->delete();
+        $this->setAdminUser();
+
+        $this->assertStringContainsString('North', $element->get_html($this->user, $issue, false));
     }
 
     /**
