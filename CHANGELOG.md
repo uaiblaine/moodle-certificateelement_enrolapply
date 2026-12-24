@@ -26,6 +26,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Printing a certificate that has a paragraph no longer reads and cleans the paragraphs of every template of
+  the site: the short names they write are kept in a shared cache until a paragraph changes
+  (version 2026100503).
 - A real privacy provider replaces the null provider (version 2026100501): a data request exports
   the copy of the answers stored with the certificate issue, and a deletion request removes it from
   the issue's data, leaving the rest of the data in place.

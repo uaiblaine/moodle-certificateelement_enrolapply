@@ -40,7 +40,8 @@ final class hook_callbacks {
      */
     public static function collect_variables(collect_variables $hook): void {
         $questions = answers::known_shortnames(null, 0);
-        $categories = answers::author_categories();
+        // Whatever an author is offered is one of these: with none, there is nothing to ask about the author.
+        $categories = $questions ? answers::author_categories() : null;
         $offered = $categories === null ? $questions : answers::known_shortnames($categories, 0);
         $group = get_string('pluginname', 'certificateelement_enrolapply');
 
