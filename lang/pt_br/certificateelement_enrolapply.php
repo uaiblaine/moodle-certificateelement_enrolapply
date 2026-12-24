@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['cachedef_paragraphnames'] = 'Nomes breves de perguntas escritos nos parágrafos dos modelos de certificado';
 $string['knownshortnames'] = 'Nomes breves em uso neste site: {$a}';
 $string['pluginname'] = 'Resposta da solicitação de inscrição';
 $string['privacy:metadata:issues'] = 'A tabela de certificados emitidos da ferramenta de certificados, em cujos dados o elemento de resposta da solicitação de inscrição guarda uma cópia das respostas que o certificado imprime.';

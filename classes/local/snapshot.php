@@ -53,6 +53,12 @@ final class snapshot {
     private const PARAGRAPH = 'paragraph';
 
     /**
+     * @var int Seconds since the last save of a paragraph before what the paragraphs name is kept: a second save in
+     *     the same second leaves the same time, and the web nodes' clocks differ.
+     */
+    private const SETTLED_AFTER = MINSECS;
+
+    /**
      * Freeze the answers the issue's template prints.
      *
      * Only the short names the template prints are copied, those its elements of this plugin name
@@ -142,9 +148,53 @@ final class snapshot {
      * A saved text keeps printing a short name that no question answers to any more (the question
      * or its method was deleted), so its variable has to stay declared.
      *
-     * @return array List of short names; one can appear more than once.
+     * Every printed paragraph asks for them, and they are the same for everybody, so the site's texts are read
+     * once and kept in a shared cache until a paragraph changes ({@see self::paragraphs_stamp()}).
+     *
+     * @return array List of short names, each once.
      */
     public static function named_in_paragraphs(): array {
+        $cache = \cache::make('certificateelement_enrolapply', 'paragraphnames');
+        $stamp = self::paragraphs_stamp();
+        $kept = $stamp === null ? false : $cache->get('site');
+        if (is_array($kept) && $kept['stamp'] === $stamp) {
+            return $kept['names'];
+        }
+        // The stamp was read before the texts: a paragraph saved in between is kept under the older one, and read again.
+        $names = self::read_paragraphs();
+        if ($stamp !== null) {
+            $cache->set('site', ['stamp' => $stamp, 'names' => $names]);
+        }
+        return $names;
+    }
+
+    /**
+     * What changes whenever a paragraph element is saved, added or deleted, null while a save is too recent to tell.
+     *
+     * The sum covers a save that is not the newest one: two transactions can commit out of order. It is compared
+     * with the rows on every read, so the cache needs no invalidation by whoever writes them.
+     *
+     * @return string|null
+     */
+    private static function paragraphs_stamp(): ?string {
+        global $DB;
+
+        $sql = "SELECT COUNT(e.id) AS elements, MAX(e.id) AS lastid, MAX(e.timemodified) AS lasttime, SUM(e.timemodified) AS times
+                  FROM {tool_certificate_elements} e
+                 WHERE e.element = :paragraph";
+        $state = $DB->get_record_sql($sql, ['paragraph' => self::PARAGRAPH], MUST_EXIST);
+        if ((int) $state->lasttime > time() - self::SETTLED_AFTER) {
+            return null;
+        }
+        return implode('-', [(int) $state->elements, (int) $state->lastid, (int) $state->lasttime, (int) $state->times]);
+    }
+
+    /**
+     * Reads {@see self::named_in_paragraphs()} from every paragraph element of the site.
+     *
+     * @return array List of short names, each once.
+     */
+    private static function read_paragraphs(): array {
         global $DB;
 
         // Every paragraph is read: a search of the stored text misses a name that only the printed text spells.
@@ -154,7 +204,7 @@ final class snapshot {
         foreach ($elements as $element) {
             array_push($shortnames, ...self::shortnames_in_paragraph($element->data));
         }
-        return $shortnames;
+        return array_values(array_unique($shortnames));
     }
 
     /**

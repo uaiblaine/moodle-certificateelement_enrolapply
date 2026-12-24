@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['cachedef_paragraphnames'] = 'Question short names written in the paragraphs of certificate templates';
 $string['knownshortnames'] = 'Short names in use on this site: {$a}';
 $string['pluginname'] = 'Enrolment application answer';
 $string['privacy:metadata:issues'] = 'The certificate tool\'s table of issued certificates, in whose data the enrolment application answer element stores a copy of the answers the certificate prints.';

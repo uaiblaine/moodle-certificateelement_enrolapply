@@ -92,7 +92,8 @@ saved keeps printing what it names, also after the question is deleted or rename
 Data stored
 -----------
 
-The plugin has no table, no setting, no capability and no user preference.
+The plugin has no table, no setting, no capability and no user preference. A cache keeps the question
+short names written in the paragraphs of the site's templates, and no personal data.
 
 It adds one value to a row the certificate tool owns: the key `certificateelement_enrolapply` in
 the JSON of `tool_certificate_issues.data`, holding the answers the template prints, by question
