@@ -254,6 +254,63 @@ final class hook_callbacks_test extends \advanced_testcase {
     }
 
     /**
+     * Whether a short name no question has is declared, so read from the paragraphs.
+     *
+     * @param string $shortname The short name.
+     * @return bool
+     */
+    private function is_declared(string $shortname): bool {
+        return isset(variables::get_all()['enrolapply:' . $shortname]);
+    }
+
+    /**
+     * The site's paragraphs are read once for everybody, and again as soon as one is saved, added or was just saved.
+     */
+    public function test_the_paragraphs_are_read_again_only_when_one_changed(): void {
+        global $DB;
+        $this->setAdminUser();
+        [$element] = $this->paragraph_issue('{{enrolapply:one}}');
+        $table = 'tool_certificate_elements';
+        $data = fn(string $shortname): string => json_encode(['text' => '{{enrolapply:' . $shortname . '}}']);
+        $write = fn(string $shortname) => $DB->set_field($table, 'data', $data($shortname), ['id' => $element->get_id()]);
+
+        // Saved a moment ago: a second save in the same second would carry the same time, so nothing is kept yet.
+        $this->assertTrue($this->is_declared('one'));
+        $write('two');
+        $this->assertTrue($this->is_declared('two'));
+
+        // Settled: a write that leaves no trace in the row's time shows that the texts are not read again.
+        $DB->set_field($table, 'timemodified', time() - HOURSECS, []);
+        $this->assertTrue($this->is_declared('two'));
+        $write('three');
+        $this->assertTrue($this->is_declared('two'));
+        $this->assertFalse($this->is_declared('three'));
+
+        // A save through the certificate tool is seen at once.
+        $persistent = new \tool_certificate\persistent\element($element->get_id());
+        $persistent->set('data', $data('four'));
+        $persistent->save();
+        $this->assertTrue($this->is_declared('four'));
+
+        // So is one that is not the newest: an older row's time moved, and the newest stayed.
+        [$newer] = $this->paragraph_issue('{{enrolapply:newer}}');
+        $DB->set_field($table, 'timemodified', time() - HOURSECS, []);
+        $DB->set_field($table, 'timemodified', time() - 2 * HOURSECS, ['id' => $element->get_id()]);
+        $this->assertTrue($this->is_declared('newer'));
+        $write('five');
+        $DB->set_field($table, 'timemodified', time() - HOURSECS - MINSECS, ['id' => $element->get_id()]);
+        $this->assertTrue($this->is_declared('five'));
+
+        // And a paragraph copied with its old times.
+        $copy = $DB->get_record($table, ['id' => $newer->get_id()], '*', MUST_EXIST);
+        unset($copy->id);
+        $copy->data = $data('copied');
+        $copy->timemodified = 0;
+        $DB->insert_record($table, $copy);
+        $this->assertTrue($this->is_declared('copied'));
+    }
+
+    /**
      * A question whose short name no variable key can hold is left out, and breaks no text.
      */
     public function test_a_short_name_that_is_not_one_declares_nothing(): void {
